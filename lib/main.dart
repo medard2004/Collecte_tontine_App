@@ -1,7 +1,7 @@
 
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';  // Pour orienter l'écran
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get/get.dart';            // GetX
 import 'package:provider/provider.dart';
 import 'package:tontine_app/app_theme.dart';
@@ -52,6 +52,11 @@ class TontineApp extends StatelessWidget {
 
         // ── Paramètres de localisation (français) ───────────────
         locale: const Locale('fr', 'FR'),
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [
+          Locale('fr', 'FR'),
+          Locale('en', 'US'),
+        ],
 
         // ── Écran de démarrage ───────────────────────────────────
         home: const HomeScreen(),

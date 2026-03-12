@@ -32,6 +32,7 @@ class CollecteProvider extends ChangeNotifier {
   int? _filterMise;                     // Filtre par mise
   String? _filterPromoter;             // Filtre par promoteur
   List<String> _promoters = [];         // Liste des promoteurs (pour filtres)
+  List<int> _misesDisponibles = [];    // Toutes les mises (prédéfinies + personnalisées)
 
   // ─── Getters publics (l'UI lit ces valeurs) ───────────────────
   List<Collecte> get collectes => _collectes;
@@ -41,6 +42,7 @@ class CollecteProvider extends ChangeNotifier {
   int? get filterMise => _filterMise;
   String? get filterPromoter => _filterPromoter;
   List<String> get promoters => _promoters;
+  List<int> get misesDisponibles => _misesDisponibles;
 
   // ─── Indique si des filtres sont actifs ───────────────────────
   bool get hasActiveFilters =>
@@ -52,6 +54,7 @@ class CollecteProvider extends ChangeNotifier {
     try {
       _collectes = await _dbService.getAllCollectes();
       await _chargerPromoters();
+      await _chargerMisesDisponibles();
     } finally {
       _setLoading(false);
     }
@@ -156,6 +159,12 @@ class CollecteProvider extends ChangeNotifier {
   // ─── Charger la liste des promoteurs distincts ────────────────
   Future<void> _chargerPromoters() async {
     _promoters = await _dbService.getAllPromoters();
+  }
+
+  // ─── Charger toutes les mises disponibles (prédéfinies + personnalisées)
+  Future<void> _chargerMisesDisponibles() async {
+    _misesDisponibles = await _dbService.getAllMises();
+    notifyListeners();
   }
 
   // ─── Helper : mettre à jour l'indicateur de chargement ────────

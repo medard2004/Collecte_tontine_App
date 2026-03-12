@@ -114,6 +114,58 @@ class _NouvelleCollecteScreenState extends State<NouvelleCollecteScreen> {
     }
   }
 
+  // ─── Ouvre un dialogue pour saisir une mise personnalisée ────
+  Future<void> _saisirMisePersonnalisee() async {
+    final miseController = TextEditingController();
+    final newMise = await showDialog<int>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text(
+          'Mise personnalisée',
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+        ),
+        content: TextFormField(
+          controller: miseController,
+          keyboardType: TextInputType.number,
+          style: GoogleFonts.poppins(fontSize: 15),
+          decoration: InputDecoration(
+            hintText: 'Entrez la mise (ex: 3000)',
+            labelText: 'Montant',
+            prefixIcon: const Icon(Icons.monetization_on_outlined),
+            suffixText: 'FCFA',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(
+              'Annuler',
+              style: GoogleFonts.poppins(color: AppTheme.couleurTextSecondaire),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final valeur = int.tryParse(miseController.text);
+              if (valeur != null && valeur > 0) {
+                Navigator.pop(ctx, valeur);
+              }
+            },
+            child: Text(
+              'Valider',
+              style: GoogleFonts.poppins(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (newMise != null) {
+      setState(() => _miseSelectionnee = newMise);
+      _calculerNombreMises();
+    }
+  }
+
   // ─── Ouvre le sélecteur de date ───────────────────────────────
   Future<void> _choisirDate() async {
     // Parse la date actuelle du champ
@@ -406,19 +458,58 @@ class _NouvelleCollecteScreenState extends State<NouvelleCollecteScreen> {
                   filled: true,
                   fillColor: Colors.white,
                 ),
-                items: _valeursMises.map((valeur) {
-                  return DropdownMenuItem<int>(
-                    value: valeur,
-                    child: Text(
-                      '${valeur.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]} ')} FCFA',
-                      style: GoogleFonts.poppins(fontSize: 15),
+                items: [
+                  // Valeurs prédéfinies
+                  ..._valeursMises.map((valeur) {
+                    return DropdownMenuItem<int>(
+                      value: valeur,
+                      child: Text(
+                        '${valeur.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]} ')} FCFA',
+                        style: GoogleFonts.poppins(fontSize: 15),
+                      ),
+                    );
+                  }).toList(),
+                  // Si mise personnalisée existe et n'est pas dans la liste, l'ajouter
+                  if (!_valeursMises.contains(_miseSelectionnee))
+                    DropdownMenuItem<int>(
+                      value: _miseSelectionnee,
+                      child: Text(
+                        '${_miseSelectionnee.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]} ')} FCFA (personnalisé)',
+                        style: GoogleFonts.poppins(
+                          fontSize: 15,
+                          color: AppTheme.couleurPrimaire,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
                     ),
-                  );
-                }).toList(),
+                  // Option personnalisée (valeur spéciale : -1)
+                  DropdownMenuItem<int>(
+                    value: -1,
+                    child: Row(
+                      children: [
+                        const Icon(Icons.edit, size: 16, color: AppTheme.couleurPrimaire),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Personnalisé',
+                          style: GoogleFonts.poppins(
+                            fontSize: 15,
+                            color: AppTheme.couleurPrimaire,
+                            fontStyle: FontStyle.italic,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 onChanged: (val) {
                   if (val != null) {
-                    setState(() => _miseSelectionnee = val);
-                    _calculerNombreMises(); // Recalcule quand la mise change
+                    if (val == -1) {
+                      // Ouvre le dialogue de saisie personnalisée
+                      _saisirMisePersonnalisee();
+                    } else {
+                      setState(() => _miseSelectionnee = val);
+                      _calculerNombreMises();
+                    }
                   }
                 },
               ),
@@ -562,8 +653,8 @@ class _NouvelleCollecteScreenState extends State<NouvelleCollecteScreen> {
             ),
 
             // Sélecteur d'état : boutons radio style "chips"
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 4),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
                   // Option : Aucun état

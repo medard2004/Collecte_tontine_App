@@ -174,7 +174,12 @@ class BoutonPrincipal extends StatelessWidget {
               children: [
                 Icon(icone, size: 20),
                 const SizedBox(width: 10),
-                Text(texte),
+                Expanded(
+                  child: Text(
+                    texte,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ],
             ),
     );

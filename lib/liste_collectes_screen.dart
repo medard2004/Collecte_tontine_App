@@ -834,32 +834,67 @@ class _PanneauFiltresState extends State<_PanneauFiltres> {
             ),
           ),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: [null, 500, 1000, 2000, 5000].map((valeur) {
-              final bool selectionne = _miseTemp == valeur;
-              return GestureDetector(
-                onTap: () => setState(() => _miseTemp = valeur),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: selectionne ? AppTheme.couleurPrimaire : Colors.white,
-                    border: Border.all(
-                      color: selectionne ? AppTheme.couleurPrimaire : const Color(0xFFE0E0E0),
-                    ),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    valeur == null ? 'Toutes' : '${valeur} F',
-                    style: GoogleFonts.poppins(
-                      fontSize: 13,
-                      color: selectionne ? Colors.white : AppTheme.couleurTexte,
-                      fontWeight: selectionne ? FontWeight.w600 : FontWeight.normal,
+          
+          // Mises disponibles (scrollable sur la même ligne)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                // "Toutes" - option par défaut
+                Padding(
+                  padding: const EdgeInsets.only(right: 10),
+                  child: GestureDetector(
+                    onTap: () => setState(() => _miseTemp = null),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: _miseTemp == null ? AppTheme.couleurPrimaire : Colors.white,
+                        border: Border.all(
+                          color: _miseTemp == null ? AppTheme.couleurPrimaire : const Color(0xFFE0E0E0),
+                        ),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        'Toutes',
+                        style: GoogleFonts.poppins(
+                          fontSize: 13,
+                          color: _miseTemp == null ? Colors.white : AppTheme.couleurTexte,
+                          fontWeight: _miseTemp == null ? FontWeight.w600 : FontWeight.normal,
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              );
-            }).toList(),
+                // Mises disponibles depuis la DB (prédéfinies + personnalisées)
+                ...provider.misesDisponibles.map((mise) {
+                  final bool selectionne = _miseTemp == mise;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 10),
+                    child: GestureDetector(
+                      onTap: () => setState(() => _miseTemp = mise),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: selectionne ? AppTheme.couleurPrimaire : Colors.white,
+                          border: Border.all(
+                            color: selectionne ? AppTheme.couleurPrimaire : const Color(0xFFE0E0E0),
+                          ),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          '${mise} F',
+                          style: GoogleFonts.poppins(
+                            fontSize: 13,
+                            color: selectionne ? Colors.white : AppTheme.couleurTexte,
+                            fontWeight: selectionne ? FontWeight.w600 : FontWeight.normal,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
 

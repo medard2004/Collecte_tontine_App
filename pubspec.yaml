@@ -31,10 +31,12 @@ dependencies:
   google_fonts: ^6.2.1           # Polices Google (ex: Poppins, Inter...)
 
   # ─── Sélecteur de date ───────────────────────────────────────────────────
-  intl: ^0.19.0                  # Formatage des dates
+  intl: ^0.20.0                  # Formatage des dates
 
   # ─── Icônes ──────────────────────────────────────────────────────────────
   cupertino_icons: ^1.0.6
+  flutter_localizations:
+    sdk: flutter
 
 dev_dependencies:
   flutter_test:

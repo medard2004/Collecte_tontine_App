@@ -182,4 +182,14 @@ class DatabaseService {
     );
     return maps.map((map) => map['promoteur'] as String).toList();
   }
+
+  // ─── RÉCUPÉRER toutes les mises distinctes ────────────────────
+  // Retourne les mises prédéfinies + personnalisées triées
+  Future<List<int>> getAllMises() async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.rawQuery(
+      'SELECT DISTINCT mise FROM collectes ORDER BY mise ASC',
+    );
+    return maps.map((map) => map['mise'] as int).toList();
+  }
 }
