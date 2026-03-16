@@ -177,7 +177,8 @@ class _ListeCollectesScreenState extends State<ListeCollectesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Collectes enregistrées'),
+        centerTitle: false,
+        title: const Text('Collectes'),
         actions: [
           // Bouton filtre (badge rouge si filtre actif)
           Consumer<CollecteProvider>(
@@ -205,12 +206,38 @@ class _ListeCollectesScreenState extends State<ListeCollectesScreen> {
             ),
           ),
           // Bouton export Excel
-          IconButton(
-            icon: const Icon(Icons.download_outlined),
-            tooltip: 'Exporter Excel',
-            onPressed: _exporter,
+          // Ajouter un bouton d'export dans la barre d'applications pour un accès rapide
+          GestureDetector(
+            onTap: _exporter,
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(30),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Row(
+                children: const [
+                  Icon(Icons.file_download_outlined, size: 18, color: Colors.white),
+                  SizedBox(width: 6),
+                  Text(
+                    'Exporter',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              // child: IconButton(
+              //   icon: const Icon(Icons.download_outlined),
+              //   tooltip: 'Exporter (Excel)',
+              //   onPressed: _exporter,
+              // ),
+            ),
           ),
-          const SizedBox(width: 4),
+          
+          const SizedBox(width: 12),
         ],
       ),
 
@@ -218,6 +245,7 @@ class _ListeCollectesScreenState extends State<ListeCollectesScreen> {
         children: [
           // ─── Barre de recherche ─────────────────────────────
           Container(
+            height: 55,
             color: AppTheme.couleurPrimaire,
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
             child: TextField(
@@ -264,11 +292,26 @@ class _ListeCollectesScreenState extends State<ListeCollectesScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      '${provider.collectes.length} collecte(s)',
-                      style: GoogleFonts.poppins(
-                        fontSize: 13,
-                        color: AppTheme.couleurTextSecondaire,
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Text(
+                            '${provider.collectes.length} collecte${provider.collectes.length > 1 ? 's' : ''}',
+                            style: GoogleFonts.poppins(
+                              fontSize: 13,
+                              color: AppTheme.couleurTextSecondaire,
+                            ),
+                          ),
+                          const Spacer(),
+                          Text(
+                            'Total : ${_formatMonnaire.format(provider.totalMontantDonne)} F',
+                            style: GoogleFonts.poppins(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.couleurTextSecondaire,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     if (provider.hasActiveFilters)
@@ -359,16 +402,16 @@ class _ListeCollectesScreenState extends State<ListeCollectesScreen> {
       ),
 
       // ─── Bouton d'export en bas de l'écran ───────────────────
-      bottomNavigationBar: Container(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        color: Colors.white,
-        child: BoutonPrincipal(
-          texte: 'Exporter les collectes (Excel)',
-          icone: Icons.table_chart_outlined,
-          onPressed: _exporter,
-          couleur: const Color(0xFF2E7D32), // Vert Excel
-        ),
-      ),
+      // bottomNavigationBar: Container(
+      //   padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      //   color: Colors.white,
+      //   child: BoutonPrincipal(
+      //     texte: 'Exporter les collectes (Excel)',
+      //     icone: Icons.table_chart_outlined,
+      //     onPressed: _exporter,
+      //     couleur: const Color(0xFF2E7D32), // Vert Excel
+      //   ),
+      // ),
     );
   }
 }

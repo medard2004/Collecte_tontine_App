@@ -96,21 +96,52 @@ class _NouvelleCollecteScreenState extends State<NouvelleCollecteScreen> {
     _etatTontine = c.etatTontine;
   }
 
+  // ─── Indicateur pour éviter les boucles de recalcule lors de modifications croisées ──
+  bool _estEnMiseMontantUpdate = false;
+
   // ─── Calcul automatique du nombre de mises ───────────────────
   // Appelé chaque fois que le montant change
-  void _calculerNombreMises() {
+  void _calculerNombreMises({bool force = false}) {
+    if (_estEnMiseMontantUpdate) return;
     final montantText = _montantController.text.trim();
     if (montantText.isEmpty) {
-      _nombreMisesController.text = '';
+      if (force) {
+        _nombreMisesController.text = '';
+      }
       return;
     }
     final montant = double.tryParse(montantText);
     if (montant != null && _miseSelectionnee > 0) {
       final nombre = montant / _miseSelectionnee;
       // Affiche en entier si possible, sinon 1 décimale
+      _estEnMiseMontantUpdate = true;
       _nombreMisesController.text = nombre % 1 == 0
           ? nombre.toInt().toString()
           : nombre.toStringAsFixed(1);
+      _estEnMiseMontantUpdate = false;
+    }
+  }
+
+  // ─── Calcul automatique du montant donné ─────────────────────
+  // Appelé chaque fois que le nombre de mises change
+  void _calculerMontantDonne({bool force = false}) {
+    if (_estEnMiseMontantUpdate) return;
+    final nombreText = _nombreMisesController.text.trim();
+    if (nombreText.isEmpty) {
+      if (force) {
+        _montantController.text = '';
+      }
+      return;
+    }
+
+    final nombre = double.tryParse(nombreText);
+    if (nombre != null && _miseSelectionnee > 0) {
+      final montant = nombre * _miseSelectionnee;
+      _estEnMiseMontantUpdate = true;
+      _montantController.text = montant % 1 == 0
+          ? montant.toInt().toString()
+          : montant.toStringAsFixed(1);
+      _estEnMiseMontantUpdate = false;
     }
   }
 
@@ -162,7 +193,9 @@ class _NouvelleCollecteScreenState extends State<NouvelleCollecteScreen> {
 
     if (newMise != null) {
       setState(() => _miseSelectionnee = newMise);
+      // Met à jour les deux champs liés : montant <-> nombre de mises
       _calculerNombreMises();
+      _calculerMontantDonne();
     }
   }
 
@@ -299,7 +332,8 @@ class _NouvelleCollecteScreenState extends State<NouvelleCollecteScreen> {
     setState(() {
       _miseSelectionnee = 1000;
       _etatTontine = '';
-      _dateController.text = _formatDate.format(DateTime.now());
+      // Ne réinitialise pas la date : conserver la date choisie par l'utilisateur
+      // jusqu'à ce qu'il décide de la modifier.
     });
   }
 
@@ -508,9 +542,59 @@ class _NouvelleCollecteScreenState extends State<NouvelleCollecteScreen> {
                       _saisirMisePersonnalisee();
                     } else {
                       setState(() => _miseSelectionnee = val);
+                      // Met à jour les deux champs liés : montant <-> nombre de mises
                       _calculerNombreMises();
+                      _calculerMontantDonne();
                     }
                   }
+                },
+              ),
+            ),
+
+            // Champ Nombre de mises (calculé auto, mais modifiable)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: TextFormField(
+                controller: _nombreMisesController,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                style: GoogleFonts.poppins(fontSize: 15),
+                // Recalcule le montant donné à chaque frappe
+                onChanged: (_) => _calculerMontantDonne(),
+                decoration: InputDecoration(
+                  label: RichText(
+                    text: TextSpan(
+                      text: 'Nombre de mises',
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: AppTheme.couleurTextSecondaire,
+                      ),
+                      children: const [
+                        TextSpan(
+                          text: ' *',
+                          style: TextStyle(color: AppTheme.couleurErreur),
+                        ),
+                      ],
+                    ),
+                  ),
+                  hintText: 'Calculé automatiquement',
+                  prefixIcon: const Icon(
+                    Icons.calculate_outlined,
+                    size: 20,
+                    color: AppTheme.couleurTextSecondaire,
+                  ),
+                  // Indication visuelle que c'est auto-calculé
+                  helperText: 'Calculé auto : nombre × mise  (modifiable)',
+                  helperStyle: GoogleFonts.poppins(
+                    fontSize: 11,
+                    color: AppTheme.couleurPrimaire,
+                  ),
+                  filled: true,
+                  fillColor: const Color(0xFFF0F4FF), // Bleu très clair
+                ),
+                validator: (val) {
+                  if (val == null || val.isEmpty) return 'Champ requis';
+                  if (double.tryParse(val) == null) return 'Entrez un nombre valide';
+                  return null;
                 },
               ),
             ),
@@ -553,52 +637,6 @@ class _NouvelleCollecteScreenState extends State<NouvelleCollecteScreen> {
                   ),
                   filled: true,
                   fillColor: Colors.white,
-                ),
-                validator: (val) {
-                  if (val == null || val.isEmpty) return 'Champ requis';
-                  if (double.tryParse(val) == null) return 'Entrez un nombre valide';
-                  return null;
-                },
-              ),
-            ),
-
-            // Champ Nombre de mises (calculé auto, mais modifiable)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: TextFormField(
-                controller: _nombreMisesController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                style: GoogleFonts.poppins(fontSize: 15),
-                decoration: InputDecoration(
-                  label: RichText(
-                    text: TextSpan(
-                      text: 'Nombre de mises',
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        color: AppTheme.couleurTextSecondaire,
-                      ),
-                      children: const [
-                        TextSpan(
-                          text: ' *',
-                          style: TextStyle(color: AppTheme.couleurErreur),
-                        ),
-                      ],
-                    ),
-                  ),
-                  hintText: 'Calculé automatiquement',
-                  prefixIcon: const Icon(
-                    Icons.calculate_outlined,
-                    size: 20,
-                    color: AppTheme.couleurTextSecondaire,
-                  ),
-                  // Indication visuelle que c'est auto-calculé
-                  helperText: 'Calculé auto : montant ÷ mise  (modifiable)',
-                  helperStyle: GoogleFonts.poppins(
-                    fontSize: 11,
-                    color: AppTheme.couleurPrimaire,
-                  ),
-                  filled: true,
-                  fillColor: const Color(0xFFF0F4FF), // Bleu très clair
                 ),
                 validator: (val) {
                   if (val == null || val.isEmpty) return 'Champ requis';

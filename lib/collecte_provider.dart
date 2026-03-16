@@ -44,6 +44,10 @@ class CollecteProvider extends ChangeNotifier {
   List<String> get promoters => _promoters;
   List<int> get misesDisponibles => _misesDisponibles;
 
+  // ─── Total des montants visibles (après filtres/recherche)
+  double get totalMontantDonne =>
+      _collectes.fold(0.0, (sum, c) => sum + c.montantDonne);
+
   // ─── Indique si des filtres sont actifs ───────────────────────
   bool get hasActiveFilters =>
       _filterDate != null || _filterMise != null || _filterPromoter != null;
